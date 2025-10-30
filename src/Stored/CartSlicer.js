@@ -1,0 +1,119 @@
+// import {createSlice} from "@reduxjs/toolkit"
+
+
+// const cart = createSlice({
+//     name: 'cartslice',
+//     initialState: {
+//         items:[],
+//         count:0,
+//     },
+//     reducers:{
+//         addItems:(state, action)=>{
+//             state.items.push({...action.payload, quantity:1})
+//             state.count++;
+//         },
+//         IncrementItems:(state, action)=>{
+//            const element =  state.items.find(item=> item.id===action.payload.id);
+//            element.quantity+=1;
+//             state.count++;
+//         },
+//         DecrementItems:(state, action)=> {
+         
+//             const element =  state.items.find(item=> item.id === action.payload.id);
+         
+//             if(element.quantity > 1){
+//                 element.quantity -= 1;
+//             }
+//             else{
+//                 state.items = state.items.filter(item => item.id != action.payload.id);
+//             }
+//              state.count --; 
+//         }
+//     }
+// })
+ 
+// export const { addItems, IncrementItems, DecrementItems } = cart.actions; 
+// export default cart.reducer; 
+
+
+// import { createSlice } from "@reduxjs/toolkit";
+
+// const cart = createSlice({
+//   name: "cartslice",
+//   initialState: {
+//     items: [],
+//     count: 0,
+//   },
+//   reducers: {
+//     addItems: (state, action) => {
+//       state.items.push({ ...action.payload, quantity: 1 });
+//       state.count++;
+//     },
+//     IncrementItems: (state, action) => {
+//       const element = state.items.find((item) => item.id === action.payload.id);
+//       if (element) element.quantity += 1;
+//       state.count++;
+//     },
+//     DecrementItems: (state, action) => {
+//       const element = state.items.find((item) => item.id === action.payload.id);
+//       if (!element) return;
+//       if (element.quantity > 1) element.quantity -= 1;
+//       else state.items = state.items.filter((item) => item.id !== action.payload.id);
+//       state.count--;
+//     },
+//   },
+// });
+
+// export const { addItems, IncrementItems, DecrementItems } = cart.actions;
+// export default cart.reducer;
+
+import { createSlice } from "@reduxjs/toolkit";
+
+const cart = createSlice({
+  name: "cartslice",
+  initialState: {
+    items: [],
+    count: 0,
+  },
+  reducers: {
+    addItems: (state, action) => {
+      const existing = state.items.find(item => item.id === action.payload.id);
+
+      if (existing) {
+        existing.quantity += 1;
+      } else {
+        state.items.push({ ...action.payload, quantity: 1 });
+      }
+
+      // ✅ always recalc count
+      state.count = state.items.reduce((sum, item) => sum + item.quantity, 0);
+    },
+
+    IncrementItems: (state, action) => {
+      const element = state.items.find(item => item.id === action.payload.id);
+      if (element) {
+        element.quantity += 1;
+      }
+
+      // ✅ recalc
+      state.count = state.items.reduce((sum, item) => sum + item.quantity, 0);
+    },
+
+    DecrementItems: (state, action) => {
+      const element = state.items.find(item => item.id === action.payload.id);
+      if (!element) return;
+
+      if (element.quantity > 1) {
+        element.quantity -= 1;
+      } else {
+        state.items = state.items.filter(item => item.id !== action.payload.id);
+      }
+
+      // ✅ recalc
+      state.count = state.items.reduce((sum, item) => sum + item.quantity, 0);
+    },
+  },
+});
+
+export const { addItems, IncrementItems, DecrementItems } = cart.actions;
+export default cart.reducer;
